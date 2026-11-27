@@ -270,3 +270,17 @@
   /* couleur du curseur */
   border-radius: 10px;
 }
+
+/* Bandeau d'annonce urgente (components/maintenance-banner.tsx) */
+@keyframes maintenance-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.maintenance-marquee {
+  animation: maintenance-marquee 50s linear infinite;
+}
