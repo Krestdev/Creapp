@@ -23,6 +23,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Tout, sauf les fichiers de build et le logo affiché par la page.
-  matcher: ["/((?!_next/static|_next/image|logo-icon.svg).*)"],
+  // Tout, sauf les fichiers de build et les visuels de la page de suspension.
+  matcher: ["/((?!_next/static|_next/image|logo-icon.svg|suspendu/).*)"],
 };

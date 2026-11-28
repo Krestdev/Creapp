@@ -6,30 +6,276 @@
   <meta name="robots" content="noindex">
   <title>Site suspendu - CreApp</title>
   <link rel="icon" href="/logo-icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;700&family=Poppins:wght@600&family=Work+Sans&display=swap">
+  <!-- Design Figma « Site suspendu » (11514:6959). Visuels dans /suspendu/. -->
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      box-sizing: border-box;
-      padding: 24px;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      background: #fafafa;
-      color: #1c1c1e;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      padding: 24px 16px;
+      overflow-x: hidden;
+      background: #fff;
+      color: #0f172a;
+      font-family: "Work Sans", system-ui, sans-serif;
     }
-    main { max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-    img { width: 64px; height: 64px; }
-    h1 { margin: 0; font-size: 28px; }
-    p { margin: 0; font-size: 16px; line-height: 1.6; color: #48484a; }
+    img { display: block; max-width: none; }
+    p, h1 { margin: 0; }
+
+    /* ---------- En-tête ---------- */
+    header { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+    .mark { position: relative; width: 64px; height: 64px; }
+    .mark img { position: absolute; left: -24px; top: -24px; }
+    h1 {
+      font: 600 48px/1.1 Poppins, system-ui, sans-serif;
+      letter-spacing: -1.92px;
+    }
+    header p { font-size: 16px; line-height: 1.5; }
+
+    /* ---------- Écosystème : scène de 1232×640 mise à l'échelle ---------- */
+    .fit {
+      width: calc(1232px * var(--s, 1));
+      height: calc(640px * var(--s, 1));
+      flex-shrink: 0;
+    }
+    .stage {
+      position: relative;
+      width: 1232px;
+      height: 640px;
+      overflow: hidden;
+      transform: scale(var(--s, 1));
+      transform-origin: 0 0;
+    }
+    .ring, .hub, .signal, .orbit { position: absolute; left: 50%; top: 50%; }
+    .ring { translate: -50% -50%; }
+    .hub { z-index: 2; width: 102px; height: 120px; translate: -50% -50%; }
+    .hub img { position: absolute; left: -22.4px; top: -12.8px; }
+
+    /* Points en orbite : angle et rayon repris de la maquette. */
+    .orbit { width: 0; height: 0; }
+    .orbit img { position: absolute; }
+    .orbit-17 img { left: 0; top: 145.5px; }
+    .orbit-18 img { left: -71px; top: -194.5px; }
+    .orbit-19 img { left: 240px; top: -30.5px; }
+
+    .signal {
+      z-index: 1;
+      width: 10px;
+      height: 10px;
+      margin: -5px 0 0 -5px;
+      border-radius: 50%;
+      background: #5ea500;
+      box-shadow: 0 0 0 5px rgb(94 165 0 / 0.14);
+      opacity: 0;
+    }
+
+    .app { position: absolute; z-index: 3; }
+    .app-expenzo { left: 147px; top: 123px; }
+    .app-whassai { right: 119px; top: 97px; }
+    .app-diffusion { right: 66px; bottom: 135px; }
+    .app-valory { left: 93px; bottom: 109px; }
+
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: #fff;
+      filter: drop-shadow(0 2px 2px rgb(16 24 40 / 0.04)) drop-shadow(0 4px 6px rgb(16 24 40 / 0.08));
+    }
+    .logo { flex-shrink: 0; width: 55px; height: 64px; }
+    .text { display: flex; flex-direction: column; gap: 8px; width: 240px; font-family: "Familjen Grotesk", system-ui, sans-serif; }
+    .name { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; line-height: 1.2; color: #000; }
+    .status { position: relative; width: 6px; height: 6px; }
+    .status img { position: absolute; left: -2px; top: -2px; }
+    .desc { font-size: 14px; line-height: 20px; color: #48484a; text-box: trim-both cap alphabetic; }
+
+    /* Icône Whass AI : composition de calques masqués, comme dans Figma. */
+    .whass { position: relative; flex-shrink: 0; width: 64px; height: 64px; }
+    .whass div, .whass img { position: absolute; }
+    .masked {
+      -webkit-mask: url(/suspendu/whassai-mask.svg) no-repeat;
+      mask: url(/suspendu/whassai-mask.svg) no-repeat;
+      mask-mode: alpha;
+      mask-clip: no-clip;
+      -webkit-mask-size: 55.273px 45.091px;
+      mask-size: 55.273px 45.091px;
+    }
+    .turn { rotate: 180deg; }
+    .cover { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .eye { left: 0; width: 13.091px; height: 18.182px; }
+    .eye i { position: absolute; left: 0; width: 10.182px; height: 18.182px; border-radius: 22px; }
+
+    /* ---------- Animations ---------- */
+    /* Arrivée, une seule fois. */
+    header { animation: rise 600ms cubic-bezier(0.2, 0, 0, 1) both; }
+    .hub { animation: pop 700ms cubic-bezier(0.2, 0, 0, 1) 150ms both; }
+    .ring { animation:
+      expand 700ms cubic-bezier(0.2, 0, 0, 1) calc(250ms + var(--i) * 80ms) both,
+      ripple 2s cubic-bezier(0.4, 0, 0.2, 1) calc(1.6s + var(--i) * 120ms) infinite; }
+    .app { animation: deploy 700ms cubic-bezier(0.2, 0, 0, 1) calc(500ms + var(--i) * 100ms) both; }
+    .orbit { animation:
+      appear 600ms ease-out 900ms both,
+      spin var(--turn) linear infinite var(--way, normal); }
+
+    /* Vie de l'écosystème, en boucle. */
+    .card { animation: float 6s ease-in-out var(--float) infinite; }
+    .hub img { animation: beat 2s cubic-bezier(0.4, 0, 0.2, 1) 1.6s infinite; }
+    /* Le cœur envoie tour à tour un signal à chaque application active. */
+    .signal { animation: travel 6s cubic-bezier(0.4, 0, 0.2, 1) var(--at) infinite; }
+    /* La carte réagit à l'arrivée du signal. */
+    .live .card { animation:
+      float 6s ease-in-out var(--float) infinite,
+      receive 6s ease-out calc(var(--at) + 1.3s) infinite; }
+
+    @keyframes rise { from { opacity: 0; translate: 0 16px; } }
+    @keyframes pop { from { opacity: 0; scale: 0.8; } }
+    @keyframes expand { from { opacity: 0; scale: 0.6; } }
+    @keyframes ripple { 12% { scale: 1.025; opacity: 0.55; } 30% { scale: 1; opacity: 1; } }
+    @keyframes deploy { from { opacity: 0; translate: var(--from); scale: 0.92; } }
+    @keyframes appear { from { opacity: 0; } }
+    @keyframes spin { to { rotate: 360deg; } }
+    @keyframes float { 50% { transform: translateY(-8px); } }
+    @keyframes beat { 8% { scale: 1.05; } 24% { scale: 1; } }
+    @keyframes travel {
+      0% { opacity: 0; translate: 0 0; }
+      4% { opacity: 1; }
+      20% { opacity: 1; }
+      24%, 100% { opacity: 0; translate: var(--to); }
+    }
+    @keyframes receive { 5% { scale: 1.03; } 14%, 100% { scale: 1; } }
+
+    /* ---------- Petits écrans : les applications en liste ---------- */
+    @media (max-width: 1023px) {
+      .fit, .stage { width: 100%; height: auto; transform: none; }
+      .fit { max-width: 760px; }
+      .stage { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 16px; overflow: visible; }
+      .ring, .orbit, .signal { display: none; }
+      .hub { position: relative; left: auto; top: auto; translate: none; flex-basis: 100%; width: auto; display: flex; justify-content: center; }
+      .hub img { position: static; margin: -12px 0 -32px; }
+      /* Arrivée verticale : un déplacement latéral déborderait de l'écran. */
+      .app { position: static; flex: 1 1 320px; max-width: 360px; animation-name: rise; }
+      .card { height: 100%; }
+      .text { width: auto; flex: 1; min-width: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <img src="/logo-icon.svg" alt="CreApp">
+  <header>
+    <div class="mark"><img src="/suspendu/icon.svg" alt="CreApp"></div>
     <h1>Site suspendu</h1>
     <p>Le site est suspendu pour le déploiement de la nouvelle version.</p>
+  </header>
+
+  <main class="fit">
+    <div class="stage">
+      <img class="ring" style="--i:0" src="/suspendu/ellipse-3.svg" alt="">
+      <img class="ring" style="--i:1" src="/suspendu/ellipse-4.svg" alt="">
+      <img class="ring" style="--i:2" src="/suspendu/ellipse-5.svg" alt="">
+      <img class="ring" style="--i:3" src="/suspendu/ellipse-6.svg" alt="">
+      <img class="ring" style="--i:4" src="/suspendu/ellipse-7.svg" alt="">
+
+      <div class="orbit orbit-17" style="--turn:18s" aria-hidden="true"><img src="/suspendu/orbit-dot-17.svg" alt=""></div>
+      <div class="orbit orbit-18" style="--turn:28s;--way:reverse" aria-hidden="true"><img src="/suspendu/orbit-dot-18.svg" alt=""></div>
+      <div class="orbit orbit-19" style="--turn:40s" aria-hidden="true"><img src="/suspendu/orbit-dot-19.svg" alt=""></div>
+
+      <i class="signal" style="--to:-126px -112px;--at:1.6s" aria-hidden="true"></i>
+      <i class="signal" style="--to:144px -118px;--at:3.6s" aria-hidden="true"></i>
+      <i class="signal" style="--to:206px 100px;--at:5.6s" aria-hidden="true"></i>
+
+      <div class="hub"><img src="/suspendu/creap-logo.svg" alt="Creap"></div>
+
+      <section class="app app-expenzo live" style="--i:0;--from:90px 44px;--at:1.6s;--float:-1s">
+        <div class="card">
+          <img class="logo" src="/suspendu/expenzo.svg" alt="">
+          <div class="text">
+            <p class="name"><span class="status"><img src="/suspendu/dot-active.svg" alt=""></span>Expenzo</p>
+            <p class="desc">Du besoin au paiement : validation, cotations, bons de commande, factures et trésorerie.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="app app-whassai live" style="--i:1;--from:-90px 50px;--at:3.6s;--float:-2.5s">
+        <div class="card">
+          <div class="whass" aria-hidden="true">
+            <div style="left:8.73px;top:8.73px;width:55.273px;height:45.091px">
+              <img src="/suspendu/whassai-stroke.svg" alt="" style="left:-10.18px;top:-10.18px">
+            </div>
+            <div class="masked turn" style="left:-5.82px;top:-21.09px;width:73.297px;height:103.273px;-webkit-mask-position:10.183px 30.545px;mask-position:10.183px 30.545px">
+              <img class="cover" src="/suspendu/whassai-image2.png" alt="">
+            </div>
+            <div class="masked turn eye" style="left:16px;top:18.18px;-webkit-mask-position:-11.64px -8.727px;mask-position:-11.64px -8.727px">
+              <i class="turn" style="left:2.91px;top:0;background:#d9d9d9"></i>
+              <i class="turn" style="left:2.91px;top:-2.18px;background:#fff"></i>
+            </div>
+            <div class="masked turn eye" style="left:37.82px;top:18.91px;-webkit-mask-position:-33.456px -9.455px;mask-position:-33.456px -9.455px">
+              <i class="turn" style="left:2.91px;top:0;background:#d9d9d9"></i>
+              <i class="turn" style="left:2.91px;top:-2.18px;background:#fff"></i>
+            </div>
+            <div class="masked" style="left:26.91px;top:37.09px;width:10.182px;height:10.182px;border-radius:22px;background:#fff;-webkit-mask-position:-22.547px -27.637px;mask-position:-22.547px -27.637px"></div>
+            <div class="masked" style="left:-21.09px;top:25.45px;width:42.909px;height:42.909px;-webkit-mask-position:25.453px -16px;mask-position:25.453px -16px">
+              <img src="/suspendu/whassai-ellipse14.svg" alt="" style="left:-10.86px;top:-10.86px">
+            </div>
+            <div class="masked turn" style="left:-34.55px;top:58.18px;width:76.364px;height:50.909px;-webkit-mask-position:38.911px -48.728px;mask-position:38.911px -48.728px">
+              <img class="cover" src="/suspendu/whassai-image1.png" alt="">
+            </div>
+          </div>
+          <div class="text">
+            <p class="name"><span class="status"><img src="/suspendu/dot-active.svg" alt=""></span>Whass AI</p>
+            <p class="desc">Répond depuis vos guides, suggère la bonne action et vous accompagne dans chaque application.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="app app-diffusion live" style="--i:2;--from:-90px -32px;--at:5.6s;--float:-4s">
+        <div class="card">
+          <img class="logo" src="/suspendu/diffusion.svg" alt="">
+          <div class="text">
+            <p class="name"><span class="status"><img src="/suspendu/dot-active.svg" alt=""></span>Diffusion</p>
+            <p class="desc">Enregistrement des effets, dispatching, instructions et livrables, jusqu'à la clôture et la réponse.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="app app-valory" style="--i:3;--from:90px -36px;--float:-5.5s">
+        <div class="card">
+          <img class="logo" src="/suspendu/valory.svg" alt="">
+          <div class="text">
+            <p class="name"><span class="status"><img src="/suspendu/dot-inactive.svg" alt=""></span>Valory</p>
+            <p class="desc">Suivi de l’exécution des marchés et génération des décomptes</p>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <script>
+    // Réduit la scène pour qu'elle tienne dans la fenêtre (sans descendre sous 70 %).
+    (function () {
+      var fit = document.querySelector(".fit");
+      var header = document.querySelector("header");
+      function resize() {
+        var width = (document.documentElement.clientWidth - 32) / 1232;
+        // 84 = espace entre les deux blocs (36) + marges haute et basse (24 × 2).
+        var height = (window.innerHeight - header.offsetHeight - 84) / 640;
+        var scale = Math.min(1, width, Math.max(0.7, height));
+        fit.style.setProperty("--s", scale);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+    })();
+  </script>
 </body>
 </html>
